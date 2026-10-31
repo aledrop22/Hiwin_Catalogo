@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" fill="none" class="hiwin-logo">
+  <!-- HIWIN Official Corporate Green Logo -->
+  <g fill="#008037" transform="skewX(-11) translate(12, 0)">
+    <!-- Letter H -->
+    <path d="M 12 10 L 25 10 L 25 28 L 47 28 L 47 10 L 60 10 L 60 54 L 47 54 L 47 37 L 25 37 L 25 54 L 12 54 Z" />
+    <path d="M 8 10 L 29 10 L 29 14 L 8 14 Z M 8 50 L 29 50 L 29 54 L 8 54 Z" />
+    <path d="M 43 10 L 64 10 L 64 14 L 43 14 Z M 43 50 L 64 50 L 64 54 L 43 54 Z" />
+
+    <!-- Letter I -->
+    <path d="M 72 10 L 85 10 L 85 54 L 72 54 Z" />
+    <path d="M 68 10 L 89 10 L 89 14 L 68 14 Z M 68 50 L 89 50 L 89 54 L 68 54 Z" />
+
+    <!-- Letter W -->
+    <path d="M 98 10 L 112 10 L 119 39 L 128 10 L 138 10 L 147 39 L 154 10 L 168 10 L 157 54 L 142 54 L 133 26 L 124 54 L 109 54 Z" />
+    <path d="M 95 10 L 114 10 L 114 14 L 95 14 Z M 152 10 L 171 10 L 171 14 L 152 14 Z" />
+
+    <!-- Letter I -->
+    <path d="M 179 10 L 192 10 L 192 54 L 179 54 Z" />
+    <path d="M 175 10 L 196 10 L 196 14 L 175 14 Z M 175 50 L 196 50 L 196 54 L 175 54 Z" />
+
+    <!-- Letter N -->
+    <path d="M 205 10 L 219 10 L 239 41 L 239 10 L 252 10 L 252 54 L 238 54 L 218 23 L 218 54 L 205 54 Z" />
+    <path d="M 202 10 L 222 10 L 222 14 L 202 14 Z M 202 50 L 222 50 L 222 54 L 202 54 Z" />
+    <path d="M 235 50 L 255 50 L 255 54 L 235 54 Z" />
+  </g>
+  <!-- Registered Trademark symbol ® -->
+  <g fill="#008037" transform="translate(262, 44)">
+    <circle cx="6" cy="6" r="5.5" stroke="#008037" stroke-width="1.2" fill="none" />
+    <text x="6" y="8.5" font-size="7" font-weight="bold" font-family="Arial, sans-serif" text-anchor="middle" fill="#008037">R</text>
+  </g>
+</svg>
