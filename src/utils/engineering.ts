@@ -109,9 +109,9 @@ export function calculateBallscrewPerformance(
 }
 
 /**
- * Generates CAD Parametric Design Table compatible CSV formatted string
+ * Generates SolidWorks Design Table compatible CSV formatted string
  */
-export function generateCadDesignTable(nuts: BallScrewNut[]): string {
+export function generateSolidWorksDesignTable(nuts: BallScrewNut[]): string {
   const headers = [
     '"$CONFIGURATION@Part"',
     '"D1@Corpo_Nut@@Castanha"', // D (diâmetro corpo)
@@ -138,7 +138,7 @@ export function generateCadDesignTable(nuts: BallScrewNut[]): string {
       n.Nominal,
       n.Passo,
       n.X || '6.6',
-      `"Castanha HIWIN ${n.Series || 'FSV'} ${n.Modelo} ${n.Nominal}x${n.Passo}"`,
+      `"Castanha HIWIN FSV ${n.Modelo} ${n.Nominal}x${n.Passo}"`,
       n.Carga_Din_C,
       n.Rigidez_K
     ].join(',');
@@ -147,12 +147,10 @@ export function generateCadDesignTable(nuts: BallScrewNut[]): string {
   return [headers.join(','), ...rows].join('\r\n');
 }
 
-export const generateSolidWorksDesignTable = generateCadDesignTable;
-
 /**
- * Generates CAD Parametric .SCR script text for parametric geometry drawing
+ * Generates AutoCAD .SCR (script) text for parametric geometry drawing
  */
-export function generateCadParametricScript(nut: BallScrewNut): string {
+export function generateAutoCADScript(nut: BallScrewNut): string {
   const d = parseFloat(nut.D) || 40;
   const l = parseFloat(nut.L) || 60;
   const f = parseFloat(nut.F) || 64;
@@ -162,7 +160,7 @@ export function generateCadParametricScript(nut: BallScrewNut): string {
   const xHole = parseFloat(nut.X || '5.5') || 5.5;
 
   return `; ========================================================
-; SCRIPT CAD PARAMÉTRICO 2D/3D - CASTANHA HIWIN ${nut.Modelo}
+; SCRIPT AUTOCAD PARAMÉTRICO - CASTANHA HIWIN ${nut.Modelo}
 ; Diâmetro Nominal: ${nom}mm | Passo: ${nut.Passo}mm | PCD: ${nut.PCD}mm
 ; ========================================================
 _UNITS 2 4 1 2 0 N

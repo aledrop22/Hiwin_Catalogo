@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { BallScrewNut } from '../types';
-import { generateCadDesignTable, generateCadParametricScript } from '../utils/engineering';
+import { generateSolidWorksDesignTable, generateAutoCADScript } from '../utils/engineering';
 import { generateNativeDxfString, downloadDxfFile } from '../utils/dxfGenerator';
 import { X, Copy, Check, Download, FileSpreadsheet, Terminal, Code2, Database, Compass } from 'lucide-react';
 import Papa from 'papaparse';
@@ -18,25 +18,25 @@ export const SolidWorksExportModal: React.FC<SolidWorksExportModalProps> = ({
   catalog,
   selectedNut
 }) => {
-  const [activeTab, setActiveTab] = useState<'cad_table' | 'dxf' | 'cad_script' | 'python' | 'rawcsv'>('cad_table');
+  const [activeTab, setActiveTab] = useState<'solidworks' | 'dxf' | 'autocad' | 'python' | 'rawcsv'>('solidworks');
   const [copied, setCopied] = useState(false);
 
   if (!isOpen) return null;
 
-  // CAD Parametric Table CSV content
-  const cadTableCsv = generateCadDesignTable(catalog);
+  // SolidWorks Design Table CSV content
+  const solidworksCsv = generateSolidWorksDesignTable(catalog);
 
   // Native DXF string
   const dxfContent = generateNativeDxfString(selectedNut);
 
-  // Parametric Script for active nut
-  const cadScript = generateCadParametricScript(selectedNut);
+  // AutoCAD Script for the active nut
+  const autocadScript = generateAutoCADScript(selectedNut);
 
-  // Python ETL automation script
+  // Python ETL automation script matching prompt
   const pythonScript = `"""
 Automação de Extração e Padronização do Catálogo HIWIN
-Converte dados densos do catálogo técnico PDF em CSV padronizado ("Fonte Única de Dados")
-compatível com aplicações web e rotinas de modelagem CAD 2D/3D.
+Converte dados densos do catálogo técnico PDF em CSV limpo ("Única Fonte da Verdade")
+compatível com Vercel Web Apps, SolidWorks Design Tables e rotinas CAD.
 """
 import pandas as pd
 
@@ -77,12 +77,12 @@ if __name__ == "__main__":
 
   const getCurrentText = () => {
     switch (activeTab) {
-      case 'cad_table':
-        return cadTableCsv;
+      case 'solidworks':
+        return solidworksCsv;
       case 'dxf':
         return dxfContent;
-      case 'cad_script':
-        return cadScript;
+      case 'autocad':
+        return autocadScript;
       case 'python':
         return pythonScript;
       case 'rawcsv':
@@ -92,11 +92,11 @@ if __name__ == "__main__":
 
   const getFileName = () => {
     switch (activeTab) {
-      case 'cad_table':
-        return 'HIWIN_Tabela_Parametrica_CAD.csv';
+      case 'solidworks':
+        return 'HIWIN_SolidWorks_Design_Table.csv';
       case 'dxf':
         return `HIWIN_${selectedNut.Series || 'FSV'}_${selectedNut.Modelo}_2D.dxf`;
-      case 'cad_script':
+      case 'autocad':
         return `HIWIN_${selectedNut.Modelo}_param.scr`;
       case 'python':
         return 'process_hiwin_catalog.py';
@@ -127,7 +127,7 @@ if __name__ == "__main__":
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in notranslate" translate="no">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
       <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950/80">
@@ -137,10 +137,10 @@ if __name__ == "__main__":
             </div>
             <div>
               <h3 className="font-bold text-white text-base font-mono">
-                Central de Exportação e Integração CAD
+                Automação CAD & Exportação de Dados
               </h3>
               <p className="text-xs text-slate-400">
-                Geração de arquivos paramétricos, tabelas de dados e modelos vetoriais para modelagem CAD 2D e 3D
+                Conexão entre o catálogo web e a engenharia de desenvolvimento (SolidWorks & AutoCAD)
               </p>
             </div>
           </div>
@@ -157,41 +157,41 @@ if __name__ == "__main__":
         <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-2.5 bg-slate-950/40 border-b border-slate-800 text-xs">
           <div className="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
             <button
-              onClick={() => setActiveTab('cad_table')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all font-mono cursor-pointer ${
-                activeTab === 'cad_table'
+              onClick={() => setActiveTab('solidworks')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all font-mono ${
+                activeTab === 'solidworks'
                   ? 'bg-blue-600 text-white font-medium shadow'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <FileSpreadsheet className="w-3.5 h-3.5" />
-              Tabela Paramétrica CAD (.csv)
+              SolidWorks (.csv)
             </button>
             <button
               onClick={() => setActiveTab('dxf')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all font-mono cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all font-mono ${
                 activeTab === 'dxf'
                   ? 'bg-cyan-600 text-slate-950 font-bold shadow'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <Compass className="w-3.5 h-3.5" />
-              Desenho Vetorial CAD (.dxf)
+              AutoCAD DXF (.dxf)
             </button>
             <button
-              onClick={() => setActiveTab('cad_script')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all font-mono cursor-pointer ${
-                activeTab === 'cad_script'
+              onClick={() => setActiveTab('autocad')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all font-mono ${
+                activeTab === 'autocad'
                   ? 'bg-blue-600 text-white font-medium shadow'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               <Terminal className="w-3.5 h-3.5" />
-              Script Paramétrico CAD (.scr)
+              AutoCAD Script (.scr)
             </button>
             <button
               onClick={() => setActiveTab('rawcsv')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all font-mono cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all font-mono ${
                 activeTab === 'rawcsv'
                   ? 'bg-blue-600 text-white font-medium shadow'
                   : 'text-slate-400 hover:text-slate-200'
@@ -202,7 +202,7 @@ if __name__ == "__main__":
             </button>
             <button
               onClick={() => setActiveTab('python')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all font-mono cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all font-mono ${
                 activeTab === 'python'
                   ? 'bg-blue-600 text-white font-medium shadow'
                   : 'text-slate-400 hover:text-slate-200'
@@ -242,25 +242,20 @@ if __name__ == "__main__":
         </div>
 
         {/* Informational Banner */}
-        <div className="px-6 py-2.5 bg-blue-950/30 border-b border-blue-900/30 text-[11px] text-blue-300 font-mono">
-          {activeTab === 'cad_table' && (
+        <div className="px-6 py-2 bg-blue-950/30 border-b border-blue-900/30 text-[11px] text-blue-300 font-mono">
+          {activeTab === 'solidworks' && (
             <span>
-              💡 <strong>Instrução para Modelagem Paramétrica CAD:</strong> No seu software CAD 3D, crie uma peça com dimensões nomeadas (`D1`, `D2`, etc.) e importe este arquivo CSV como tabela de projeto / família de peças. Todos os {catalog.length} modelos virarão configurações automáticas instantâneas!
+              💡 <strong>Instrução SolidWorks:</strong> No SolidWorks, crie uma peça com dimensões nomeadas (`D1@Sketch1`, `D2@Boss`, etc.) e clique em <em>Inserir &gt; Tabelas &gt; Tabela de Projeto (Design Table) &gt; A partir do arquivo</em> e selecione este CSV. Todos os {catalog.length} modelos virarão configurações automáticas!
             </span>
           )}
-          {activeTab === 'dxf' && (
+          {activeTab === 'autocad' && (
             <span>
-              💡 <strong>Instrução para Arquivo DXF:</strong> Arquivo vetorial 2D padronizado contendo o perfil frontal, furação da flange e corte longitudinal com cotas nominais para importação direta em qualquer sistema CAD.
-            </span>
-          )}
-          {activeTab === 'cad_script' && (
-            <span>
-              💡 <strong>Instrução para Execução de Script CAD:</strong> No seu ambiente CAD, execute este arquivo <code className="bg-slate-800 px-1 py-0.5 rounded text-cyan-300">.scr</code> para gerar automaticamente os círculos da flange e corte longitudinal com cotas exatas do modelo <strong>{selectedNut.Modelo}</strong>.
+              💡 <strong>Instrução AutoCAD:</strong> No AutoCAD, digite o comando <code className="bg-slate-800 px-1 py-0.5 rounded text-cyan-300">SCRIPT</code> na barra de comando e selecione este arquivo <code className="bg-slate-800 px-1 py-0.5 rounded text-cyan-300">.scr</code> para gerar automaticamente os círculos da flange e corte longitudinal com cotas exatas do modelo <strong>{selectedNut.Modelo}</strong>.
             </span>
           )}
           {activeTab === 'rawcsv' && (
             <span>
-              💡 <strong>Fonte de Dados:</strong> Arquivo CSV puro (modelos de Ø16mm a Ø100mm) com todas as cotas GD&T e capacidades de carga para integração direta de banco de dados.
+              💡 <strong>Fonte da Verdade:</strong> Arquivo CSV puro (57 modelos FSV de Ø16mm a Ø100mm) idêntico a <code className="text-cyan-300">/data/fsv_catalog_clean.csv</code>, sem truncamentos, com todas as cotas GD&T e capacidades de carga.
             </span>
           )}
           {activeTab === 'python' && (

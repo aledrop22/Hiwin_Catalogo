@@ -34,10 +34,15 @@ export const NutDetailCard: React.FC<NutDetailCardProps> = ({
     parseFloat(nut.BCD_E || '0') === 0;
 
   const nominalNum = parseInt(nut.Nominal || '25', 10);
-  const isProntaEntrega = [16, 20, 25, 32, 40].includes(nominalNum);
-  const dynKn = ((parseInt(nut.Carga_Din_C || '0') * 9.80665) / 1000).toFixed(1);
-  const statKn = ((parseInt(nut.Carga_Est_Co || '0') * 9.80665) / 1000).toFixed(1);
+  const isProntaEntrega = [12, 16, 20, 25, 32, 40, 50].includes(nominalNum);
+  const dynKn =
+    nut.Carga_Din_C_kN || ((parseInt(nut.Carga_Din_C || '0') * 9.80665) / 1000).toFixed(1);
+  const statKn =
+    nut.Carga_Est_Co_kN || ((parseInt(nut.Carga_Est_Co || '0') * 9.80665) / 1000).toFixed(1);
   const oilHole = parseFloat(nut.T || '0') < 12 || isRoundNut ? 'M6×1P' : '1/8 PT';
+  const l1Val =
+    nut.L1 ||
+    Math.max(10, (parseFloat(nut.L || '40') || 40) - (parseFloat(nut.T || '10') || 10)).toFixed(0);
 
   const mancalFixoRec = `BK${nominalNum <= 15 ? '12' : nominalNum <= 20 ? '15' : nominalNum <= 25 ? '20' : nominalNum <= 32 ? '25' : '30'}`;
   const mancalApoiadoRec = `BF${nominalNum <= 15 ? '12' : nominalNum <= 20 ? '15' : nominalNum <= 25 ? '20' : nominalNum <= 32 ? '25' : '30'}`;
@@ -54,22 +59,24 @@ export const NutDetailCard: React.FC<NutDetailCardProps> = ({
                 ? 'bg-amber-950 text-amber-300 border border-amber-800/60' 
                 : 'bg-blue-950 text-blue-400 border border-blue-800/50'
             }`}>
-              {isRoundNut ? 'Série RSI (Cilíndrica Sem Flange)' : `Série ${nut.Series || 'FSV'} Flangeada`}
+              {isRoundNut ? `Série ${nut.Series || 'RSI'} (Cilíndrica Sem Flange)` : `Série ${nut.Series || 'FSZ'} Flangeada`}
             </span>
-            <span className="text-xs text-slate-400 font-mono">
-              {isRoundNut ? 'Norma DIN 69051 Forma R' : 'DIN 69051 Forma B / JIS B1192'}
-            </span>
+            {nut.CatalogPage && (
+              <span className="px-2 py-0.5 rounded text-xs font-mono bg-cyan-950 text-cyan-300 border border-cyan-800/60 font-bold">
+                Catálogo {nut.CatalogPage}
+              </span>
+            )}
             <span className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold flex items-center gap-1 ${
               isProntaEntrega
                 ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
                 : 'bg-amber-950 text-amber-300 border border-amber-800'
             }`}>
               <span className={`w-1.5 h-1.5 rounded-full ${isProntaEntrega ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`}></span>
-              {isProntaEntrega ? '🟢 Pronta Entrega (24h)' : '⏳ Importação (35 dias)'}
+              {isProntaEntrega ? 'Pronta Entrega (24h)' : 'Importação (35 dias)'}
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-white font-mono tracking-tight mt-1 truncate">
-            HIWIN {nut.Modelo}
+            HIWIN {nut.Series} {nut.Modelo} — L1={l1Val}mm | RD=Ø{nut.RD}mm
           </h2>
         </div>
 
@@ -97,6 +104,21 @@ export const NutDetailCard: React.FC<NutDetailCardProps> = ({
 
       {/* Primary KPI Metrics */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 font-mono">
+        {/* RD Raiz do Fuso */}
+        <div className="bg-emerald-950/40 p-3 rounded-xl border border-emerald-500/50 flex flex-col justify-between min-w-0">
+          <div className="text-[11px] text-emerald-300 flex items-center gap-1.5 font-sans mb-1 font-bold">
+            <Wrench className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span className="truncate">RD (Diâm. Raiz do Fuso)</span>
+          </div>
+          <div className="text-base sm:text-lg font-black text-emerald-300 tracking-tight truncate">
+            Ø{nut.RD}{' '}
+            <span className="text-xs text-emerald-400 font-sans font-normal">mm</span>
+          </div>
+          <div className="text-[10px] text-emerald-300/80 font-sans truncate mt-1">
+            PCD: Ø{nut.PCD} mm • Esfera Ø{nut.Dia_Esfera} mm
+          </div>
+        </div>
+
         {/* Carga Dinâmica */}
         <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800/80 flex flex-col justify-between min-w-0">
           <div className="text-[11px] text-slate-400 flex items-center gap-1.5 font-sans mb-1">
@@ -123,36 +145,23 @@ export const NutDetailCard: React.FC<NutDetailCardProps> = ({
             <span className="text-xs text-slate-400 font-sans font-normal">kgf</span>
           </div>
           <div className="text-[10px] text-indigo-300/80 font-sans truncate mt-1">
-            ≈ {statKn} kN (limite deform.)
+            ≈ {statKn} kN (limite estático)
           </div>
         </div>
 
-        {/* Rigidez Axial */}
+        {/* Rigidez Axial / Allowable Axial Load */}
         <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800/80 flex flex-col justify-between min-w-0">
           <div className="text-[11px] text-slate-400 flex items-center gap-1.5 font-sans mb-1">
-            <Activity className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span className="truncate">Rigidez Axial (K)</span>
-          </div>
-          <div className="text-base sm:text-lg font-black text-emerald-400 tracking-tight truncate">
-            {nut.Rigidez_K || '—'}{' '}
-            <span className="text-xs text-slate-400 font-sans font-normal">kgf/μm</span>
-          </div>
-          <div className="text-[10px] text-emerald-400/80 font-sans truncate mt-1">
-            Constante elástica da porca
-          </div>
-        </div>
-
-        {/* Circuitos */}
-        <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800/80 flex flex-col justify-between min-w-0">
-          <div className="text-[11px] text-slate-400 flex items-center gap-1.5 font-sans mb-1">
-            <RotateCw className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span className="truncate">Voltas & Circuitos</span>
+            <Activity className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span className="truncate">
+              {nut.Allowable_Axial_Load_kN ? 'Allowable Axial Load' : 'Rigidez & Circuitos'}
+            </span>
           </div>
           <div className="text-base sm:text-lg font-black text-amber-400 tracking-tight truncate">
-            {nut.Circuitos}
+            {nut.Allowable_Axial_Load_kN ? `${nut.Allowable_Axial_Load_kN} kN` : `${nut.Rigidez_K || '—'} kgf/μm`}
           </div>
           <div className="text-[10px] text-slate-400 font-sans truncate mt-1">
-            Voltas recirculantes
+            Circuitos: {nut.Circuitos} ({nut.RecircCode || 'Pág. 39'})
           </div>
         </div>
       </div>

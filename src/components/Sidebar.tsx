@@ -268,7 +268,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-mono font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer border border-slate-700"
         >
           <FileSpreadsheet className="w-3.5 h-3.5 text-cyan-400" />
-          Exportar CAD / DXF
+          Exportar SolidWorks / CAD
         </button>
       </div>
     </div>

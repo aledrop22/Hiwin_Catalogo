@@ -1,6 +1,6 @@
 {
-  "name": "Catálogo Técnico HIWIN - Fusos de Esferas & Seletor CAD",
-  "description": "Catálogo completo de fusos e castanhas de esferas HIWIN com banco de dados CSV, dimensional GD&T, diagrama técnico 2D dinâmico, dimensionamento e exportação para arquivos CAD.",
+  "name": "HIWIN Ballscrew Catalog & CAD Selector",
+  "description": "Catálogo completo de fusos e castanhas de esferas HIWIN com banco de dados CSV, dimensional GD&T, diagrama técnico 2D dinâmico, dimensionamento e exportação para SolidWorks Design Tables.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

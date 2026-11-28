@@ -77,14 +77,17 @@ const SERIES_CSV_MAP: Record<string, string> = {
 };
 
 export default function App() {
-  const [allCatalogsBySeries, setAllCatalogsBySeries] = useState<Record<string, BallScrewNut[]>>({
-    ...BUILTIN_SERIES_CATALOGS,
-    FSV: INITIAL_FSV_CATALOG
-  });
-  const [activeSeries, setActiveSeries] = useState<string>('FSV');
-  const [catalog, setCatalog] = useState<BallScrewNut[]>(INITIAL_FSV_CATALOG);
-  // Default to 40-10C1 (or 40-10B2) so user immediately sees the R40 requested model!
-  const [selectedNut, setSelectedNut] = useState<BallScrewNut>(INITIAL_FSV_CATALOG[8]);
+  const [allCatalogsBySeries, setAllCatalogsBySeries] = useState<Record<string, BallScrewNut[]>>(
+    BUILTIN_SERIES_CATALOGS
+  );
+  const [activeSeries, setActiveSeries] = useState<string>('FSZ');
+  const [catalog, setCatalog] = useState<BallScrewNut[]>(
+    BUILTIN_SERIES_CATALOGS.FSZ || INITIAL_FSV_CATALOG
+  );
+  // Default to FSZ 16-5B1 (Page 42) so user immediately sees the Page 40-42 progression
+  const [selectedNut, setSelectedNut] = useState<BallScrewNut>(
+    (BUILTIN_SERIES_CATALOGS.FSZ && BUILTIN_SERIES_CATALOGS.FSZ[1]) || INITIAL_FSV_CATALOG[0]
+  );
   const [compareList, setCompareList] = useState<BallScrewNut[]>([]);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isCrossReferenceModalOpen, setIsCrossReferenceModalOpen] = useState(false);
@@ -100,66 +103,15 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('todos');
   const [drawingLayout, setDrawingLayout] = useState<'auto' | 'stacked' | 'split'>('auto');
 
-  // Load all available series CSVs into memory so switching and searching is instantaneous
-  useEffect(() => {
-    Object.entries(SERIES_CSV_MAP).forEach(([seriesKey, csvPath]) => {
-      Papa.parse<BallScrewNut>(csvPath, {
-        download: true,
-        header: true,
-        skipEmptyLines: true,
-        complete: results => {
-          if (results.data && results.data.length > 0) {
-            const formatted = results.data
-              .filter(item => item.Modelo && item.Nominal)
-              .map(item => ({ ...item, Series: seriesKey }));
-
-            setAllCatalogsBySeries(prev => ({
-              ...prev,
-              [seriesKey]: formatted
-            }));
-
-            // If this is the active series, update active catalog
-            if (seriesKey === activeSeries) {
-              setCatalog(formatted);
-            }
-          }
-        },
-        error: err => {
-          console.warn(`Aviso ao carregar CSV da série ${seriesKey}:`, err);
-        }
-      });
-    });
-  }, []);
-
   // When activeSeries changes, update the active catalog and select a default model
   const handleSelectSeries = useCallback((newSeries: string) => {
     setActiveSeries(newSeries);
     const seriesList = allCatalogsBySeries[newSeries] || BUILTIN_SERIES_CATALOGS[newSeries];
     if (seriesList && seriesList.length > 0) {
       setCatalog(seriesList);
-      // Try to preserve diameter if possible (e.g. R40), otherwise pick first
       const currentNom = selectedNut?.Nominal;
       const sameDiaMatch = seriesList.find(c => c.Nominal === currentNom);
       setSelectedNut(sameDiaMatch || seriesList[0]);
-    } else {
-      const csvPath = SERIES_CSV_MAP[newSeries];
-      if (csvPath) {
-        Papa.parse<BallScrewNut>(csvPath, {
-          download: true,
-          header: true,
-          skipEmptyLines: true,
-          complete: results => {
-            if (results.data && results.data.length > 0) {
-              const formatted = results.data
-                .filter(item => item.Modelo && item.Nominal)
-                .map(item => ({ ...item, Series: newSeries }));
-              setAllCatalogsBySeries(prev => ({ ...prev, [newSeries]: formatted }));
-              setCatalog(formatted);
-              setSelectedNut(formatted[0]);
-            }
-          }
-        });
-      }
     }
   }, [allCatalogsBySeries, selectedNut?.Nominal]);
 
@@ -474,7 +426,7 @@ export default function App() {
 
           {/* 
             =============================================================================
-            MÓDULO 2: GUIA DE NOMENCLATURA & CÓDIGOS HIWIN (CATÁLOGO PÁGINA 36)
+            MÓDULO 2: GUIA DE NOMENCLATURA & RECIRCULADORES HIWIN (CATÁLOGO PÁGINA 39)
             ============================================================================= 
           */}
           {(activeTab === 'todos' || activeTab === 'nomenclatura') && (
@@ -484,11 +436,11 @@ export default function App() {
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
                     <h3 className="text-sm sm:text-base font-bold text-white font-mono uppercase tracking-wide truncate">
-                      2. Nomenclatura dos Fusos & Castanhas HIWIN — Página 36 do Catálogo
+                      2. Especificação, Nomenclatura & 6 Colunas de Recirculadores — Página 39 do Catálogo
                     </h3>
                   </div>
                   <span className="text-xs text-amber-300 font-mono bg-amber-950/60 px-2.5 py-1 rounded-lg border border-amber-800/50 hidden sm:inline">
-                    Regra Essencial: F = Flangeada | R = Cilíndrica (Sem Flange/RSI) | S = Simples | D = Dupla
+                    Number of Turns: A, B, C, A2, B2, C1 | T3..T6 | S1..S4 | U1, U2, V2 | K2..K4 | X, Y, Z
                   </span>
                 </div>
               )}
@@ -496,6 +448,7 @@ export default function App() {
               <NomenclatureGuide
                 currentNut={selectedNut}
                 onSelectSeries={handleSelectSeries}
+                onSelectNut={handleSelectNut}
               />
             </section>
           )}
@@ -603,7 +556,7 @@ export default function App() {
                 <div className="flex items-center justify-between text-slate-200 font-semibold font-mono">
                   <span className="flex items-center gap-2">
                     <Code2 className="w-4 h-4 text-cyan-400" />
-                    Tabelas Paramétricas & Automatização CAD
+                    Tabelas de Projeto & Automatização CAD / SolidWorks
                   </span>
                   <span className="text-emerald-400 bg-emerald-950/60 px-2.5 py-0.5 rounded border border-emerald-800/40">
                     Série {selectedNut.Series || activeSeries}
@@ -611,9 +564,9 @@ export default function App() {
                 </div>
                 <p className="text-slate-400 text-xs leading-relaxed">
                   {selectedNut.Series === 'RSI' || selectedNut.Modelo.startsWith('RSI') || selectedNut.Modelo.startsWith('R') ? (
-                    <>As cotas nominais cilíndricas <code className="text-cyan-300 font-mono">D={selectedNut.D}mm, L={selectedNut.L}mm, dr={selectedNut.RD}mm</code> (sem flange, norma DIN 69051 Forma R) são extraídas com precisão técnica dos catálogos HIWIN para automatizar a modelagem e geração de arquivos CAD 2D/3D.</>
+                    <>As cotas nominais cilíndricas <code className="text-cyan-300 font-mono">D={selectedNut.D}mm, L={selectedNut.L}mm, dr={selectedNut.RD}mm</code> (sem flange, norma DIN 69051 Forma R) são extraídas com precisão técnica dos catálogos HIWIN para automatizar a modelagem no SolidWorks e AutoCAD.</>
                   ) : (
-                    <>As cotas nominais <code className="text-cyan-300 font-mono">D={selectedNut.D}mm, L={selectedNut.L}mm, F={selectedNut.F}mm, T={selectedNut.T}mm, BCD_E={selectedNut.BCD_E}mm</code> são extraídas com precisão técnica dos catálogos HIWIN para automatizar a modelagem paramétrica 3D e pranchas 2D em ambiente CAD.</>
+                    <>As cotas nominais <code className="text-cyan-300 font-mono">D={selectedNut.D}mm, L={selectedNut.L}mm, F={selectedNut.F}mm, T={selectedNut.T}mm, BCD_E={selectedNut.BCD_E}mm</code> são extraídas com precisão técnica dos catálogos HIWIN para automatizar a geração de arquivos 3D no SolidWorks e pranchas 2D no AutoCAD.</>
                   )}
                 </p>
               </div>
@@ -683,7 +636,6 @@ export default function App() {
           onSelectNutForCad={() => {
             setActiveProductId('fusos-esferas');
           }}
-          onSelectHiwinModel={handleSelectCrossReferenceModel}
           selectedNut={selectedNut}
         />
       ) : currentProductDef ? (

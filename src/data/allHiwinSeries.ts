@@ -1,4 +1,5 @@
 import { BallScrewNut } from '../types';
+import { COMPLETE_HIWIN_NUT_DATABASE, ORDERED_CATALOG_SERIES } from './hiwinCatalogCompleteData';
 
 export interface SeriesMeta {
   id: string;
@@ -10,13 +11,33 @@ export interface SeriesMeta {
   description: string;
   usageExample: string;
   badge: string;
+  catalogPages?: string;
+  groupName?: string;
+  manufacturingType?: 'ground' | 'rolled' | 'e2' | 'heavy_load';
+  formulaMeaning?: string;
 }
 
 /**
- * Catálogo Completo Oficial de Séries HIWIN (Página 36 do Catálogo e Especificações de Fusos Laminados)
- * Contemplando todas as 18 famílias por sigla oficial
+ * Catálogo Completo Oficial de Séries HIWIN na ordem exata dos prints enviados
+ * (Páginas 40-41, 154, 171, 178-185 do catálogo S99TE22-2009)
  */
-export const HIWIN_SERIES_CATALOG: SeriesMeta[] = [
+export const HIWIN_SERIES_CATALOG: SeriesMeta[] = ORDERED_CATALOG_SERIES.map(item => ({
+  id: item.id,
+  name: item.name,
+  category: `${item.groupName} • ${item.catalogPages}`,
+  bodyType: item.flangeType,
+  construction: item.nutType,
+  recirculation: item.formulaMeaning,
+  description: item.description,
+  usageExample: item.formulaMeaning,
+  badge: item.catalogPages,
+  catalogPages: item.catalogPages,
+  groupName: item.groupName,
+  manufacturingType: item.manufacturingType,
+  formulaMeaning: item.formulaMeaning
+}));
+
+export const LEGACY_HIWIN_SERIES_CATALOG: SeriesMeta[] = [
   // 1. FSW
   {
     id: 'FSW',
@@ -237,6 +258,8 @@ export const HIWIN_SERIES_CATALOG: SeriesMeta[] = [
 
 // Dados completos e robustos de modelos para cada uma das séries adicionadas
 export const BUILTIN_SERIES_CATALOGS: Record<string, BallScrewNut[]> = {
+  ...COMPLETE_HIWIN_NUT_DATABASE,
+  ' RSV': COMPLETE_HIWIN_NUT_DATABASE.FSW,
   // RSV: Sem flange, simples, tubo externo
   RSV: [
     { Modelo: '16-05B1', Nominal: '16', Passo: '5', Dia_Esfera: '3.175', PCD: '16.6', RD: '13.324', Circuitos: '2.5x1', Rigidez_K: '18', Carga_Din_C: '780', Carga_Est_Co: '1420', D: '28', L: '42', F: '28', T: '0', BCD_E: '0', W: '27', H: '22', X: '0', Y: '0', Z: '0', S: '12', Series: 'RSV' },

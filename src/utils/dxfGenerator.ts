@@ -1,7 +1,7 @@
 import { BallScrewNut } from '../types';
 
 /**
- * Generates valid ASCII DXF 2D CAD (Release 12/2000 format)
+ * Generates valid ASCII AutoCAD DXF (Release 12/2000 format)
  * Contains real 2D geometry: Nut Outer Body, Flange Outer Contour, Center Shaft, Bolt Circle, and Mounting Holes.
  */
 export function generateNativeDxfString(nut: BallScrewNut): string {
